@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="mb-6 flex items-center gap-4">
-    <a href="{{ auth()->user()->role === 'admin' ? route('admin.karyawan') : route('karyawan.profil') }}"
+    <a href="{{ route('admin.karyawan') }}"
        class="p-2 bg-white border border-orange-200 text-gray-500 rounded-xl hover:bg-orange-50 hover:text-orange-600 transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
              viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -12,9 +12,9 @@
     </a>
 
     <div>
-        <h1 class="text-2xl font-bold text-gray-900">Edit Profil Karyawan</h1>
+        <h1 class="text-2xl font-bold text-gray-900">Edit Karyawan</h1>
         <p class="text-gray-500 text-sm mt-1">
-            Ubah informasi profil: {{ $karyawan->name }}
+            Perbarui informasi profil karyawan.
         </p>
     </div>
 </div>
@@ -40,52 +40,78 @@
             <label class="block text-sm font-semibold text-gray-700 mb-2">
                 Nama Karyawan
             </label>
-            <input type="text" name="name" required
-                   value="{{ old('name', $karyawan->name) }}"
-                   class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
+            <input
+                type="text"
+                name="name"
+                required
+                value="{{ old('name', $karyawan->name) }}"
+                class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">
                 Email
             </label>
-            <input type="email" name="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}"
-                   title="Gunakan alamat email yang valid dan belum terdaftar oleh akun lain."
-                   value="{{ old('email', $karyawan->email) }}"
-                   class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
-            <p class="mt-1 text-xs text-gray-500">Email harus memiliki domain dengan akhiran seperti .com atau .id.</p>
-            @error('email')
-                <p class="mt-1 text-sm text-red-600" role="alert">{{ $message }}</p>
-            @enderror
+            <input
+                type="email"
+                name="email"
+                required
+                maxlength="254"
+                pattern="[A-Za-z0-9._%+-]+@gmail\.com"
+                title="Email harus menggunakan format nama@gmail.com."
+                autocomplete="email"
+                autocapitalize="none"
+                spellcheck="false"
+                value="{{ old('email', $karyawan->email) }}"
+                placeholder="nama@gmail.com"
+                class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">
                 Nomor Telepon
             </label>
-            <input type="tel" name="phone_number" maxlength="16" inputmode="tel" autocomplete="tel" placeholder="081234567890" pattern="(?:\+?62|0)8[1-9][0-9]{6,11}"
-                   value="{{ old('phone_number', $karyawan->phone_number) }}"
-                   class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
-            <p class="mt-1 text-xs text-gray-500">Opsional. Format nomor Indonesia, misalnya 081234567890 atau +6281234567890.</p>
+            <input
+                type="tel"
+                name="phone_number"
+                id="phone_number"
+                required
+                minlength="12"
+                maxlength="12"
+                inputmode="numeric"
+                pattern="[0-9]{12}"
+                title="Nomor telepon wajib terdiri dari tepat 12 angka."
+                autocomplete="tel"
+                placeholder="081234567890"
+                value="{{ old('phone_number', $karyawan->phone_number) }}"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 12)"
+                class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
+
+            <p class="mt-1 text-xs text-gray-500">
+                Wajib diisi dan harus tepat 12 digit angka.
+            </p>
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">
                 Alamat
             </label>
-            <textarea name="alamat" rows="3"
-                      class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">{{ old('alamat', $karyawan->alamat) }}</textarea>
+            <textarea
+                name="alamat"
+                rows="3"
+                class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">{{ old('alamat', $karyawan->alamat) }}</textarea>
         </div>
 
         <div class="pt-6 border-t border-orange-100 flex justify-end gap-3">
-            <a href="{{ auth()->user()->role === 'admin' ? route('admin.karyawan') : route('karyawan.profil') }}"
+            <a href="{{ route('admin.karyawan') }}"
                class="px-6 py-2.5 rounded-xl border border-orange-200 text-gray-700 font-medium hover:bg-orange-50 transition-colors">
                 Batal
             </a>
 
-            <button type="submit"
-                    class="px-6 py-2.5 rounded-xl bg-orange-500 text-white font-medium hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-colors">
-                Update Profil
+            <button
+                type="submit"
+                class="px-6 py-2.5 rounded-xl bg-orange-500 text-white font-medium hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-colors">
+                Simpan Perubahan
             </button>
         </div>
     </form>

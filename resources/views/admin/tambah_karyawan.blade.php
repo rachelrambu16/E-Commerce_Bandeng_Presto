@@ -39,55 +39,94 @@
             <label class="block text-sm font-semibold text-gray-700 mb-2">
                 Nama Karyawan
             </label>
-            <input type="text" name="name" required
-                   value="{{ old('name') }}"
-                   class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
+            <input
+                type="text"
+                name="name"
+                required
+                value="{{ old('name') }}"
+                class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">
                 Email
             </label>
-            <input type="email" name="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}"
-                   title="Gunakan alamat email yang valid dan belum terdaftar."
-                   value="{{ old('email') }}"
-                   class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
+            <input
+                type="email"
+                name="email"
+                required
+                maxlength="254"
+                pattern="[A-Za-z0-9._%+-]+@gmail\.com"
+                title="Email harus menggunakan format nama@gmail.com."
+                autocomplete="email"
+                autocapitalize="none"
+                spellcheck="false"
+                value="{{ old('email') }}"
+                placeholder="nama@gmail.com"
+                class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">
                 Nomor Telepon
             </label>
-            <input type="tel" name="phone_number" maxlength="16" inputmode="tel" autocomplete="tel" placeholder="081234567890" pattern="(?:\+?62|0)8[1-9][0-9]{6,11}"
-                   value="{{ old('phone_number') }}"
-                   class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
-            <p class="mt-1 text-xs text-gray-500">Opsional. Format nomor Indonesia, misalnya 081234567890 atau +6281234567890.</p>
+            <input
+                type="tel"
+                name="phone_number"
+                id="phone_number"
+                required
+                minlength="12"
+                maxlength="12"
+                inputmode="numeric"
+                pattern="[0-9]{12}"
+                title="Nomor telepon wajib terdiri dari tepat 12 angka."
+                autocomplete="tel"
+                placeholder="081234567890"
+                value="{{ old('phone_number') }}"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 12)"
+                class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
+
+            <p class="mt-1 text-xs text-gray-500">
+                Wajib diisi dan harus tepat 12 digit angka.
+            </p>
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">
                 Alamat
             </label>
-            <textarea name="alamat" rows="3"
-                      class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">{{ old('alamat') }}</textarea>
+            <textarea
+                name="alamat"
+                rows="3"
+                class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">{{ old('alamat') }}</textarea>
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">
                 Password
             </label>
-            <input type="password" name="password" required
-                   minlength="8"
-                   class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
+            <input
+                type="password"
+                name="password"
+                required
+                maxlength="8"
+                class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
+
             <p class="text-xs text-gray-500 mt-1">
-                Password minimal 8 karakter.
+                Password maksimal 8 karakter.
             </p>
         </div>
 
         <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">Konfirmasi Password</label>
-            <input type="password" name="password_confirmation" required minlength="8"
-                   class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                Konfirmasi Password
+            </label>
+            <input
+                type="password"
+                name="password_confirmation"
+                required
+                maxlength="8"
+                class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
         </div>
 
         <div class="pt-6 border-t border-orange-100 flex justify-end gap-3">
@@ -96,8 +135,9 @@
                 Batal
             </a>
 
-            <button type="submit"
-                    class="px-6 py-2.5 rounded-xl bg-orange-500 text-white font-medium hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-colors">
+            <button
+                type="submit"
+                class="px-6 py-2.5 rounded-xl bg-orange-500 text-white font-medium hover:bg-orange-600 shadow-md shadow-orange-500/20 transition-colors">
                 Simpan Karyawan
             </button>
         </div>

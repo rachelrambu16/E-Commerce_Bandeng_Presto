@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class AdminController extends Controller
@@ -26,7 +27,7 @@ class AdminController extends Controller
     }
 
     /**
-     * Menampilkan semua produk (pencarian difokuskan HANYA pada nama produk & pagination)
+     * Menampilkan semua produk
      */
     public function index(Request $request)
     {
@@ -34,12 +35,11 @@ class AdminController extends Controller
 
         $search = $request->input('search');
 
-        // Query produk: pencarian hanya pada kolom 'nama_produk'
         $products = Product::when($search, function ($query, $search) {
                 return $query->where('nama_produk', 'like', "%{$search}%");
             })
             ->latest()
-            ->paginate(10); // Menampilkan 10 data per halaman
+            ->paginate(10);
 
         return view('admin.kelola_produk', compact('products', 'search'));
     }
@@ -124,9 +124,7 @@ class AdminController extends Controller
             'gambar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
         ]);
 
-        // Jika upload gambar baru
         if ($request->hasFile('gambar')) {
-            // Hapus gambar lama
             if ($product->gambar && Storage::disk('public')->exists($product->gambar)) {
                 Storage::disk('public')->delete($product->gambar);
             }
@@ -156,7 +154,6 @@ class AdminController extends Controller
 
         $product = Product::findOrFail($id);
 
-        // Hapus gambar
         if ($product->gambar && Storage::disk('public')->exists($product->gambar)) {
             Storage::disk('public')->delete($product->gambar);
         }
@@ -168,7 +165,7 @@ class AdminController extends Controller
     }
 
     /**
-     * Daftar Pelanggan
+     * Daftar pelanggan
      */
     public function pelanggan()
     {
@@ -182,44 +179,43 @@ class AdminController extends Controller
     }
 
     /**
-    * Blokir Akun Pelanggan
-    */
+     * Blokir akun pelanggan
+     */
     public function blokirPelanggan($id)
     {
-     $this->authorizeAdminOnly();
+        $this->authorizeAdminOnly();
 
         $pelanggan = User::where('role', 'pelanggan')
-         ->findOrFail($id);
+            ->findOrFail($id);
 
-     $pelanggan->status_akun = 'nonaktif';
-     $pelanggan->save();
+        $pelanggan->status_akun = 'nonaktif';
+        $pelanggan->save();
 
         return redirect()
-         ->route('admin.daftarpelanggan')
-         ->with('success', 'Akun pelanggan berhasil diblokir!');
+            ->route('admin.daftarpelanggan')
+            ->with('success', 'Akun pelanggan berhasil diblokir!');
     }
 
     /**
-     * Aktifkan Kembali Akun Pelanggan
+     * Aktifkan kembali akun pelanggan
      */
     public function aktifkanPelanggan($id)
     {
-     $this->authorizeAdminOnly();
+        $this->authorizeAdminOnly();
 
-     $pelanggan = User::where('role', 'pelanggan')
-         ->findOrFail($id);
+        $pelanggan = User::where('role', 'pelanggan')
+            ->findOrFail($id);
 
         $pelanggan->status_akun = 'aktif';
         $pelanggan->save();
 
-     return redirect()
+        return redirect()
             ->route('admin.daftarpelanggan')
             ->with('success', 'Akun pelanggan berhasil diaktifkan kembali!');
     }
 
-
     /**
-     * Daftar Karyawan
+     * Daftar karyawan
      */
     public function karyawan()
     {
@@ -231,8 +227,10 @@ class AdminController extends Controller
 
         return view('admin.kelola_karyawan', compact('karyawan'));
     }
-    
-    //edit profil karyawan (form) 
+
+    /**
+     * Form edit profil karyawan
+     */
     public function editKaryawan($id)
     {
         if (!Auth::check()) {
@@ -245,6 +243,7 @@ class AdminController extends Controller
             if (Auth::id() != $id) {
                 abort(403, 'Anda hanya dapat mengedit profil sendiri.');
             }
+
             $karyawan = User::where('role', 'karyawan')->findOrFail($id);
         } else {
             abort(403, 'Anda tidak berhak mengakses halaman ini.');
@@ -253,7 +252,9 @@ class AdminController extends Controller
         return view('admin.edit_karyawan', compact('karyawan'));
     }
 
-    //update karyawan (request)
+    /**
+     * Update profil karyawan
+     */
     public function updateKaryawan(Request $request, $id)
     {
         if (!Auth::check()) {
@@ -266,30 +267,52 @@ class AdminController extends Controller
             if (Auth::id() != $id) {
                 abort(403, 'Anda hanya dapat mengedit profil sendiri.');
             }
+
             $karyawan = User::where('role', 'karyawan')->findOrFail($id);
         } else {
             abort(403, 'Anda tidak berhak mengubah profil ini.');
         }
 
         if (is_string($request->input('email'))) {
-            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+            $request->merge([
+                'email' => Str::lower(trim($request->input('email')))
+            ]);
         }
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => ['required', 'string', 'email:rfc', 'regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/', 'max:254', 'unique:users,email,' . $karyawan->id],
-            'phone_number' => ['nullable', 'string', 'max:16', 'regex:/^(?:\\+?62|0)8[1-9][0-9]{6,11}$/'],
+
+            'email' => [
+                'required',
+                'string',
+                'email:rfc',
+                'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i',
+                'max:254',
+                'unique:users,email,' . $karyawan->id
+            ],
+
+            // Nomor telepon wajib tepat 12 digit
+            'phone_number' => [
+                'required',
+                'string',
+                'digits:12'
+            ],
+
             'alamat' => 'nullable|string|max:1000',
+
         ], [
             'name.required' => 'Nama karyawan wajib diisi.',
             'name.max' => 'Nama karyawan maksimal 255 karakter.',
+
             'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Masukkan alamat email dengan format yang valid.',
-            'email.regex' => 'Domain email harus memiliki akhiran seperti .com atau .id.',
-            'email.max' => 'Alamat email maksimal 254 karakter.',
+            'email.email' => 'Format email tidak valid.',
+            'email.regex' => 'Email harus menggunakan domain @gmail.com.',
+            'email.max' => 'Email maksimal 254 karakter.',
             'email.unique' => 'Email sudah digunakan akun lain.',
-            'phone_number.regex' => 'Nomor telepon harus nomor Indonesia yang valid, contoh 081234567890 atau +6281234567890.',
-            'phone_number.max' => 'Nomor telepon maksimal 16 karakter.',
+
+            'phone_number.required' => 'Nomor telepon wajib diisi.',
+            'phone_number.digits' => 'Nomor telepon harus tepat 12 digit angka.',
+
             'alamat.max' => 'Alamat maksimal 1000 karakter.',
         ]);
 
@@ -301,45 +324,81 @@ class AdminController extends Controller
         ]);
 
         if (Auth::user()->role === 'admin') {
-            return redirect()->route('admin.karyawan')->with('success', 'Profil karyawan berhasil diperbarui!');
+            return redirect()->route('admin.karyawan')
+                ->with('success', 'Profil karyawan berhasil diperbarui!');
         }
-        
-        return redirect()->route('karyawan.profil')->with('success', 'Profil Anda berhasil diperbarui!');
+
+        return redirect()->route('karyawan.profil')
+            ->with('success', 'Profil Anda berhasil diperbarui!');
     }
 
-    //tambah akun karyawan
+    /**
+     * Form tambah akun karyawan
+     */
     public function createKaryawan()
     {
         $this->authorizeAdminOnly();
+
         return view('admin.tambah_karyawan');
     }
 
+    /**
+     * Simpan akun karyawan baru
+     */
     public function storeKaryawan(Request $request)
     {
         $this->authorizeAdminOnly();
 
         if (is_string($request->input('email'))) {
-            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+            $request->merge([
+                'email' => Str::lower(trim($request->input('email')))
+            ]);
         }
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => ['required', 'string', 'email:rfc', 'regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/', 'max:254', 'unique:users,email'],
-            'phone_number' => ['nullable', 'string', 'max:16', 'regex:/^(?:\\+?62|0)8[1-9][0-9]{6,11}$/'],
+
+            'email' => [
+                'required',
+                'string',
+                'email:rfc',
+                'regex:/^[A-Za-z0-9._%+-]+@gmail\.com$/i',
+                'max:254',
+                'unique:users,email'
+            ],
+
+            // Nomor telepon wajib tepat 12 digit
+            'phone_number' => [
+                'required',
+                'string',
+                'digits:12'
+            ],
+
             'alamat' => 'nullable|string|max:1000',
-            'password' => 'required|string|min:8|confirmed',
+
+            'password' => [
+                'required',
+                'string',
+                'max:8',
+                'confirmed'
+            ],
+
         ], [
             'name.required' => 'Nama karyawan wajib diisi.',
             'name.max' => 'Nama karyawan maksimal 255 karakter.',
+
             'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Masukkan alamat email dengan format yang valid.',
-            'email.regex' => 'Domain email harus memiliki akhiran seperti .com atau .id.',
-            'email.max' => 'Alamat email maksimal 254 karakter.',
+            'email.email' => 'Format email tidak valid.',
+            'email.regex' => 'Email harus menggunakan format nama@gmail.com.',
+            'email.max' => 'Email maksimal 254 karakter.',
             'email.unique' => 'Email sudah digunakan akun lain.',
-            'phone_number.regex' => 'Nomor telepon harus nomor Indonesia yang valid, contoh 081234567890 atau +6281234567890.',
-            'phone_number.max' => 'Nomor telepon maksimal 16 karakter.',
+
+            'phone_number.required' => 'Nomor telepon wajib diisi.',
+            'phone_number.digits' => 'Nomor telepon harus tepat 12 digit angka.',
+
             'alamat.max' => 'Alamat maksimal 1000 karakter.',
-            'password.min' => 'Password minimal 8 karakter.',
+
+            'password.max' => 'Password maksimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
@@ -348,33 +407,44 @@ class AdminController extends Controller
             'email' => $request->email,
             'phone_number' => $request->phone_number,
             'alamat' => $request->alamat,
-            'password' => $request->password,
+            'password' => Hash::make($request->password),
             'role' => 'karyawan',
         ]);
 
-        return redirect()->route('admin.karyawan')->with('success', 'Karyawan berhasil ditambahkan!');
+        return redirect()->route('admin.karyawan')
+            ->with('success', 'Karyawan berhasil ditambahkan!');
     }
 
-    //hapus akun karyawan
+    /**
+     * Hapus akun karyawan
+     */
     public function destroyKaryawan($id)
     {
         $this->authorizeAdminOnly();
+
         $karyawan = User::where('role', 'karyawan')->findOrFail($id);
+
         $karyawan->delete();
-        
-        return redirect()->route('admin.karyawan')->with('success', 'Profil karyawan berhasil dihapus!');
+
+        return redirect()->route('admin.karyawan')
+            ->with('success', 'Profil karyawan berhasil dihapus!');
     }
 
-    //lihat profil karyawan 
+    /**
+     * Lihat profil karyawan
+     */
     public function showKaryawan($id)
     {
         $this->authorizeAdminOnly();
+
         $karyawan = User::where('role', 'karyawan')->findOrFail($id);
-        
+
         return view('admin.profil_karyawan', compact('karyawan'));
     }
 
-    //untuk karyawan
+    /**
+     * Halaman profil karyawan
+     */
     public function profilKaryawan()
     {
         if (!Auth::check()) {
