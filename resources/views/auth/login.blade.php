@@ -9,6 +9,10 @@
             <p class="text-gray-500 text-sm mt-1">Portal Akses Bandeng Presto Samudera</p>
         </div>
 
+        @if (session('success'))
+            <div class="bg-green-50 border border-green-200 text-green-700 p-4 mb-6 rounded-xl" role="status">{{ session('success') }}</div>
+        @endif
+
         
         @if ($errors->any())
             <div class="bg-red-50 border border-red-200 text-red-600 p-4 mb-6 rounded-xl" role="alert">
@@ -26,7 +30,7 @@
             
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Alamat Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" required autofocus
+                <input type="email" name="email" value="{{ old('email') }}" required autofocus maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Gunakan email dengan domain seperti nama@example.com"
                     class="w-full border border-orange-200 rounded-xl p-3 bg-orange-50/30 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 focus:bg-white focus:outline-none transition">
             </div>
 
@@ -43,6 +47,10 @@
                 </button>
             </div>
         </div>
+
+            <div class="text-right -mt-2">
+                <a href="{{ route('password.request') }}" class="text-sm font-semibold text-orange-600 hover:underline">Lupa password?</a>
+            </div>
 
             <button type="submit" 
                 class="w-full bg-orange-500 text-white font-semibold py-3 px-4 rounded-xl hover:bg-orange-600 transition duration-200 shadow-lg shadow-orange-500/25 hover:shadow-xl hover:shadow-orange-500/30">

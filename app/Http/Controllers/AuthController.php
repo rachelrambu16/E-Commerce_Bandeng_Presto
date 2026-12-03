@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -19,14 +21,95 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
+    public function formForgotPassword()
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function sendResetLink(Request $request)
+    {
+        $request->validate([
+            'email' => ['required', 'email:rfc', 'regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/'],
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'email.regex' => 'Domain email harus memiliki akhiran seperti .com atau .id.',
+        ]);
+
+        $user = User::where('email', $request->input('email'))->first();
+        if ($user && $user->role !== 'pelanggan') {
+            return back()->withInput()->with('error', 'Reset melalui halaman umum hanya tersedia untuk akun pelanggan. Akun admin dan karyawan harus menghubungi administrator.');
+        }
+
+        $status = Password::sendResetLink($request->only('email'));
+
+        $message = match ($status) {
+            Password::RESET_LINK_SENT => 'Email reset password sudah disimulasikan dan tersedia di inbox simulasi di bawah.',
+            Password::RESET_THROTTLED => 'Tautan reset baru saja diminta. Tunggu sekitar 60 detik sebelum meminta tautan baru.',
+            Password::INVALID_USER => 'Email ini belum terdaftar pada akun pelanggan. Gunakan email akun pelanggan yang tepat.',
+            default => 'Permintaan reset tidak dapat diproses. Periksa email lalu coba lagi.',
+        };
+
+        return back()->withInput()->with($status === Password::RESET_LINK_SENT ? 'status' : 'error', $message);
+    }
+
+    public function formResetPassword(string $token)
+    {
+        $email = request('email');
+        $user = $email ? User::where('email', $email)->first() : null;
+
+        if ($user && $user->role !== 'pelanggan') {
+            return redirect()->route('password.request')->with('error', 'Reset melalui halaman umum hanya tersedia untuk akun pelanggan. Akun admin dan karyawan harus menghubungi administrator.');
+        }
+
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $email,
+        ]);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $credentials = $request->validate([
+            'token' => 'required',
+            'email' => ['required', 'email:rfc', 'regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/'],
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'email.regex' => 'Domain email harus memiliki akhiran seperti .com atau .id.',
+        ]);
+
+        $user = User::where('email', $credentials['email'])->first();
+        if (!$user || $user->role !== 'pelanggan') {
+            return back()->withErrors([
+                'email' => 'Reset password di halaman umum hanya tersedia untuk akun pelanggan.',
+            ])->withInput($request->only('email'));
+        }
+
+        $status = Password::reset($credentials, function (User $user, string $password) {
+            $user->forceFill([
+                'password' => $password,
+                'remember_token' => Str::random(60),
+            ])->save();
+        });
+
+        return $status === Password::PASSWORD_RESET
+            ? redirect()->route('login')->with('success', 'Password berhasil diubah. Silakan masuk dengan password baru.')
+            : back()->withErrors(['email' => 'Tautan reset tidak valid atau sudah kedaluwarsa.']);
+    }
+
     public function ProcessRegister(Request $request)
     {
         // Validasi input dari pengguna
         $validatedData = $request->validate([
             "name" => "required|string|max:255",
-            "email" => "required|email|unique:users,email",
+            "email" => ["required", "email:rfc", "regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/", "unique:users,email"],
             "password" => "required|min:8|confirmed",
-            "phone_number" => "required|string|max:15",
+            "phone_number" => ['required', 'string', 'max:16', 'regex:/^(?:\\+?62|0)8[1-9][0-9]{6,11}$/'],
+        ], [
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'email.regex' => 'Domain email harus memiliki akhiran seperti .com atau .id.',
+            'email.unique' => 'Email sudah digunakan akun lain.',
         ]);
 
         // Membuat user baru di database
@@ -53,8 +136,11 @@ class AuthController extends Controller
     {
         // Validasi format email dan password
         $credentials = $request->validate([
-            "email" => "required|email",
+            "email" => ["required", "email:rfc", "regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/"],
             "password" => "required"
+        ], [
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'email.regex' => 'Domain email harus memiliki akhiran seperti .com atau .id.',
         ]);
 
         // Mencari pengguna berdasarkan email
@@ -121,10 +207,14 @@ class AuthController extends Controller
 
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $pelanggan->id,
+            'email' => ['required', 'email:rfc', 'regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/', 'unique:users,email,' . $pelanggan->id],
             'password' => 'nullable|string|min:8',
             'alamat' => 'nullable|string|max:1000',
-            'phone_number' => 'nullable|string|max:15',
+            'phone_number' => ['nullable', 'string', 'max:16', 'regex:/^(?:\\+?62|0)8[1-9][0-9]{6,11}$/'],
+        ], [
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'email.regex' => 'Domain email harus memiliki akhiran seperti .com atau .id.',
+            'email.unique' => 'Email sudah digunakan akun lain.',
         ]);
 
         $pelanggan->name = $validatedData['name'];

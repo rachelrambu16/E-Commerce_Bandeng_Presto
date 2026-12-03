@@ -18,6 +18,21 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * Simulasikan email reset password di inbox pada halaman lupa password.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        session()->flash('simulated_mail', [
+            'to' => $this->email,
+            'subject' => 'Tautan Reset Password BandengEnak',
+            'url' => route('password.reset', [
+                'token' => $token,
+                'email' => $this->email,
+            ]),
+        ]);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

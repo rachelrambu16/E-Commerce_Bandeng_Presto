@@ -26,7 +26,7 @@ class CheckoutController extends Controller
     {
         $request->validate([
             'shipping_address' => 'required|string',
-            'phone' => 'required|string',
+            'phone' => ['required', 'string', 'max:16', 'regex:/^(?:\\+?62|0)8[1-9][0-9]{6,11}$/'],
         ]);
 
         $this->removeExpiredCarts();
@@ -104,6 +104,17 @@ class CheckoutController extends Controller
         abort_unless($transaction->user_id === auth()->id(), 403);
 
         return view('success', compact('transaction'));
+    }
+
+    public function status(Transaction $transaction)
+    {
+        abort_unless($transaction->user_id === auth()->id(), 403);
+
+        $transaction->refresh();
+
+        return response()->json([
+            'payment_status' => $transaction->payment_status,
+        ]);
     }
 
     public function notification(MidtransPaymentService $paymentService)

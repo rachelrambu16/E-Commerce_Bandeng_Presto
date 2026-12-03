@@ -80,34 +80,51 @@ class CartController extends Controller
             ->where('id', $cartId)
             ->firstOrFail();
 
-        if ($request->action === 'plus') {
-            if ($cart->quantity < $cart->product->stok) {
-                $cart->quantity += 1;
-                $cart->expires_at = now()->addDays(self::CART_EXPIRY_DAYS);
-                $cart->save();
-            } else {
-                return redirect()
-                    ->route('keranjang')
-                    ->withErrors([
-                        'stok' => 'Maksimal stok tercapai untuk '
-                            . $cart->product->nama_produk,
-                    ]);
+        if ($request->filled('quantity')) {
+            if ($cart->product->stok < 1) {
+                return $this->cartUpdateError($request, 'Stok produk sudah habis.');
             }
+            $validated = $request->validate([
+                'quantity' => ['required', 'integer', 'min:1', 'max:' . $cart->product->stok],
+            ]);
+            $cart->quantity = (int) $validated['quantity'];
+        } elseif ($request->action === 'plus') {
+            if ($cart->quantity >= $cart->product->stok) {
+                return $this->cartUpdateError($request, 'Maksimal stok tercapai untuk ' . $cart->product->nama_produk);
+            }
+            $cart->quantity++;
         } elseif ($request->action === 'minus') {
-            if ($cart->quantity > 1) {
-                $cart->quantity -= 1;
-                $cart->expires_at = now()->addDays(self::CART_EXPIRY_DAYS);
-                $cart->save();
-            } else {
-                $cart->delete();
+            $cart->quantity = max(1, $cart->quantity - 1);
+        } else {
+            return $this->cartUpdateError($request, 'Jumlah barang tidak valid.');
+        }
 
-                return redirect()
-                    ->route('keranjang')
-                    ->with('success', 'Produk dihapus dari keranjang.');
-            }
+        $cart->expires_at = now()->addDays(self::CART_EXPIRY_DAYS);
+        $cart->save();
+
+        if ($request->expectsJson()) {
+            $carts = Cart::with('product')->where('user_id', auth()->id())->get();
+            $subtotal = $carts->sum(fn ($item) => $item->product->harga * $item->quantity);
+
+            return response()->json([
+                'quantity' => $cart->quantity,
+                'itemSubtotal' => $cart->product->harga * $cart->quantity,
+                'subtotal' => $subtotal,
+                'formattedItemSubtotal' => 'Rp ' . number_format($cart->product->harga * $cart->quantity, 0, ',', '.'),
+                'formattedSubtotal' => 'Rp ' . number_format($subtotal, 0, ',', '.'),
+            ]);
         }
 
         return redirect()->route('keranjang');
+    }
+
+    private function cartUpdateError(Request $request, string $message)
+    {
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], 422);
+        }
+
+        return redirect()->route('keranjang')->withErrors(['stok' => $message]);
     }
 
     public function destroy($cartId)

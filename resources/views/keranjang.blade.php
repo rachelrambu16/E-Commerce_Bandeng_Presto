@@ -33,7 +33,7 @@
                 @php $subtotal = 0; @endphp
                 @foreach($carts as $cart)
                     @php $subtotal += $cart->product->harga * $cart->quantity; @endphp
-                    <li class="p-6 flex flex-col sm:flex-row gap-6 items-center">
+                    <li class="p-6 flex flex-col sm:flex-row gap-6 items-center" data-cart-row data-url="{{ route('keranjang.update', $cart->id) }}" data-price="{{ $cart->product->harga }}">
                         <div class="w-24 h-24 flex-shrink-0 bg-orange-50 rounded-xl overflow-hidden relative border border-orange-100">
                             @if($cart->product->gambar)
                                 <img src="{{ asset('storage/' . $cart->product->gambar) }}" alt="{{ $cart->product->nama_produk }}" class="w-full h-full object-cover">
@@ -46,27 +46,13 @@
                             <p class="text-orange-600 font-semibold mb-2">Rp {{ number_format($cart->product->harga, 0, ',', '.') }}</p>
                             <p class="text-xs text-gray-500 mb-2">Berlaku sampai {{ optional($cart->expires_at)->format('d M Y, H:i') }} WIB</p>
                             <div class="inline-flex items-center rounded-xl border border-orange-200 bg-orange-50/50 overflow-hidden mt-1">
-                                <form action="{{ route('keranjang.update', $cart->id) }}" method="POST" class="inline">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" name="action" value="minus" class="px-3 py-1 text-gray-600 hover:bg-orange-100 transition-colors font-bold border-r border-orange-200">
-                                        &minus;
-                                    </button>
-                                </form>
-                                <span class="px-4 py-1 text-sm font-medium text-gray-900 bg-white">
-                                    {{ $cart->quantity }}
-                                </span>
-                                <form action="{{ route('keranjang.update', $cart->id) }}" method="POST" class="inline">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" name="action" value="plus" class="px-3 py-1 text-gray-600 hover:bg-orange-100 transition-colors font-bold border-l border-orange-200">
-                                        &plus;
-                                    </button>
-                                </form>
+                                <button type="button" data-quantity-action="minus" aria-label="Kurangi jumlah" class="px-3 py-1 text-gray-600 hover:bg-orange-100 transition-colors font-bold border-r border-orange-200">&minus;</button>
+                                <input type="number" min="1" max="{{ $cart->product->stok }}" value="{{ $cart->quantity }}" data-quantity-input aria-label="Jumlah {{ $cart->product->nama_produk }}" class="w-16 px-2 py-1 text-sm text-center font-medium text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400">
+                                <button type="button" data-quantity-action="plus" aria-label="Tambah jumlah" class="px-3 py-1 text-gray-600 hover:bg-orange-100 transition-colors font-bold border-l border-orange-200">&plus;</button>
                             </div>
                         </div>
                         <div class="flex items-center gap-4 mt-4 sm:mt-0">
-                            <span class="text-lg font-bold text-gray-900">Rp {{ number_format($cart->product->harga * $cart->quantity, 0, ',', '.') }}</span>
+                            <span data-item-subtotal class="text-lg font-bold text-gray-900">Rp {{ number_format($cart->product->harga * $cart->quantity, 0, ',', '.') }}</span>
                             <form action="{{ route('keranjang.destroy', $cart->id) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
@@ -81,7 +67,7 @@
             <div class="bg-orange-50/50 p-6 border-t border-orange-100">
                 <div class="flex justify-between items-center mb-6">
                     <span class="text-lg font-medium text-gray-600">Subtotal</span>
-                    <span class="text-2xl font-bold text-gray-900">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+                    <span id="cart-subtotal" class="text-2xl font-bold text-gray-900">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-4 justify-end">
                     <a href="/katalog" class="px-6 py-3 rounded-xl border border-orange-200 font-semibold text-gray-700 hover:bg-orange-50 transition-colors text-center">Lanjut Belanja</a>
@@ -102,4 +88,52 @@
         </div>
     @endif
 </div>
+<script>
+(() => {
+    const updateQuantity = async (row, quantity) => {
+        const input = row.querySelector('[data-quantity-input]');
+        const buttons = row.querySelectorAll('button[data-quantity-action]');
+        buttons.forEach(button => button.disabled = true);
+        input.disabled = true;
+        try {
+            const response = await fetch(row.dataset.url, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ quantity })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || 'Jumlah barang tidak dapat diperbarui.');
+            input.value = data.quantity;
+            input.defaultValue = data.quantity;
+            row.querySelector('[data-item-subtotal]').textContent = data.formattedItemSubtotal;
+            document.getElementById('cart-subtotal').textContent = data.formattedSubtotal;
+        } catch (error) {
+            alert(error.message);
+            input.value = input.defaultValue;
+        } finally {
+            buttons.forEach(button => button.disabled = false);
+            input.disabled = false;
+        }
+    };
+    document.querySelectorAll('[data-cart-row]').forEach(row => {
+        const input = row.querySelector('[data-quantity-input]');
+        row.querySelectorAll('[data-quantity-action]').forEach(button => button.addEventListener('click', () => {
+            const next = Number(input.value) + (button.dataset.quantityAction === 'plus' ? 1 : -1);
+            updateQuantity(row, Math.max(1, Math.min(Number(input.max), next)));
+        }));
+        input.addEventListener('change', () => {
+            const value = Number(input.value);
+            if (!Number.isInteger(value) || value < 1 || value > Number(input.max)) {
+                input.value = input.defaultValue;
+                return alert(`Jumlah harus antara 1 dan ${input.max}.`);
+            }
+            updateQuantity(row, value);
+        });
+    });
+})();
+</script>
 @endsection

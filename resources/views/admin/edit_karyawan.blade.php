@@ -49,18 +49,24 @@
             <label class="block text-sm font-semibold text-gray-700 mb-2">
                 Email
             </label>
-            <input type="email" name="email" required
+            <input type="email" name="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}"
+                   title="Gunakan alamat email yang valid dan belum terdaftar oleh akun lain."
                    value="{{ old('email', $karyawan->email) }}"
                    class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
+            <p class="mt-1 text-xs text-gray-500">Email harus memiliki domain dengan akhiran seperti .com atau .id.</p>
+            @error('email')
+                <p class="mt-1 text-sm text-red-600" role="alert">{{ $message }}</p>
+            @enderror
         </div>
 
         <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">
                 Nomor Telepon
             </label>
-            <input type="text" name="phone_number" maxlength="15"
+            <input type="tel" name="phone_number" maxlength="16" inputmode="tel" autocomplete="tel" placeholder="081234567890" pattern="(?:\+?62|0)8[1-9][0-9]{6,11}"
                    value="{{ old('phone_number', $karyawan->phone_number) }}"
                    class="w-full px-4 py-2.5 bg-orange-50/30 border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-colors">
+            <p class="mt-1 text-xs text-gray-500">Opsional. Format nomor Indonesia, misalnya 081234567890 atau +6281234567890.</p>
         </div>
 
         <div>

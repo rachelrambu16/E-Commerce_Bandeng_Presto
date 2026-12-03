@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
@@ -270,11 +271,26 @@ class AdminController extends Controller
             abort(403, 'Anda tidak berhak mengubah profil ini.');
         }
 
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $id,
-            'phone_number' => 'nullable|string|max:15',
-            'alamat' => 'nullable|string|max:255',
+            'email' => ['required', 'string', 'email:rfc', 'regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/', 'max:254', 'unique:users,email,' . $karyawan->id],
+            'phone_number' => ['nullable', 'string', 'max:16', 'regex:/^(?:\\+?62|0)8[1-9][0-9]{6,11}$/'],
+            'alamat' => 'nullable|string|max:1000',
+        ], [
+            'name.required' => 'Nama karyawan wajib diisi.',
+            'name.max' => 'Nama karyawan maksimal 255 karakter.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Masukkan alamat email dengan format yang valid.',
+            'email.regex' => 'Domain email harus memiliki akhiran seperti .com atau .id.',
+            'email.max' => 'Alamat email maksimal 254 karakter.',
+            'email.unique' => 'Email sudah digunakan akun lain.',
+            'phone_number.regex' => 'Nomor telepon harus nomor Indonesia yang valid, contoh 081234567890 atau +6281234567890.',
+            'phone_number.max' => 'Nomor telepon maksimal 16 karakter.',
+            'alamat.max' => 'Alamat maksimal 1000 karakter.',
         ]);
 
         $karyawan->update([
@@ -302,12 +318,29 @@ class AdminController extends Controller
     {
         $this->authorizeAdminOnly();
 
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
-            'phone_number' => 'nullable|string|max:15',
-            'alamat' => 'nullable|string|max:255',
-            'password' => 'required|string|min:8',
+            'email' => ['required', 'string', 'email:rfc', 'regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/', 'max:254', 'unique:users,email'],
+            'phone_number' => ['nullable', 'string', 'max:16', 'regex:/^(?:\\+?62|0)8[1-9][0-9]{6,11}$/'],
+            'alamat' => 'nullable|string|max:1000',
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'name.required' => 'Nama karyawan wajib diisi.',
+            'name.max' => 'Nama karyawan maksimal 255 karakter.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Masukkan alamat email dengan format yang valid.',
+            'email.regex' => 'Domain email harus memiliki akhiran seperti .com atau .id.',
+            'email.max' => 'Alamat email maksimal 254 karakter.',
+            'email.unique' => 'Email sudah digunakan akun lain.',
+            'phone_number.regex' => 'Nomor telepon harus nomor Indonesia yang valid, contoh 081234567890 atau +6281234567890.',
+            'phone_number.max' => 'Nomor telepon maksimal 16 karakter.',
+            'alamat.max' => 'Alamat maksimal 1000 karakter.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
         User::create([

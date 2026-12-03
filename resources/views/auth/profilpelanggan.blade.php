@@ -58,6 +58,12 @@
                                name="email"
                                value="{{ old('email', $pelanggan->email) }}"
                                required
+                               maxlength="254"
+                               autocomplete="email"
+                               autocapitalize="none"
+                               spellcheck="false"
+                               pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}"
+                               title="Gunakan email dengan domain seperti nama@example.com"
                                class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-5 py-4 text-sm font-medium text-slate-800 outline-none transition-all duration-200 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-100">
 
                         @error('email')
@@ -132,8 +138,13 @@
                                id="phone_number"
                                name="phone_number"
                                value="{{ old('phone_number', $pelanggan->phone_number ?? '') }}"
-                               maxlength="15"
+                               maxlength="16"
+                               inputmode="tel"
+                               autocomplete="tel"
+                               placeholder="081234567890"
                                class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-5 py-4 text-sm font-medium text-slate-800 outline-none transition-all duration-200 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-100">
+
+                        <p class="mt-2 text-xs text-slate-400">Gunakan nomor Indonesia, misalnya 081234567890 atau +6281234567890.</p>
 
                         @error('phone_number')
                             <p class="mt-2 text-xs font-semibold text-red-600">{{ $message }}</p>

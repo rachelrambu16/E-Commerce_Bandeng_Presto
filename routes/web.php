@@ -35,6 +35,15 @@ Route::get('/login', [AuthController::class, 'formLogin'])
 
 Route::post('/login', [AuthController::class, 'ProcessLogin']);
 
+Route::get('/forgot-password', [AuthController::class, 'formForgotPassword'])
+    ->middleware('guest')->name('password.request');
+Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])
+    ->middleware('guest')->name('password.email');
+Route::get('/reset-password/{token}', [AuthController::class, 'formResetPassword'])
+    ->middleware('guest')->name('password.reset');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+    ->middleware('guest')->name('password.update');
+
 // ==================================================
 // FITUR YANG MEMERLUKAN LOGIN
 // ==================================================
@@ -67,6 +76,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/checkout/success/{transaction}', [CheckoutController::class, 'success'])
         ->name('checkout.success');
+
+    Route::get('/transaksi/{transaction}/status', [CheckoutController::class, 'status'])
+        ->name('checkout.status');
 
     // Riwayat pesanan
     Route::get('/riwayat', [PageController::class, 'riwayat'])

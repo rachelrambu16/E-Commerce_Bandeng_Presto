@@ -27,12 +27,12 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="space-y-2">
                             <label class="text-sm font-semibold text-gray-700">No. Telepon / WhatsApp</label>
-                            <input type="tel" name="phone" required class="w-full px-4 py-2.5 rounded-xl border border-orange-200 bg-orange-50/30 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition" placeholder="081234567890">
+                            <input type="tel" name="phone" value="{{ old('phone', auth()->user()->phone_number) }}" required inputmode="tel" autocomplete="tel" maxlength="16" pattern="(?:\+?62|0)8[1-9][0-9]{6,11}" title="Gunakan nomor Indonesia, misalnya 081234567890 atau +6281234567890" class="w-full px-4 py-2.5 rounded-xl border border-orange-200 bg-orange-50/30 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition" placeholder="081234567890">
                             @error('phone') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                         </div>
                         <div class="space-y-2 md:col-span-2">
                             <label class="text-sm font-semibold text-gray-700">Alamat Lengkap</label>
-                            <textarea name="shipping_address" required rows="3" class="w-full px-4 py-2.5 rounded-xl border border-orange-200 bg-orange-50/30 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition" placeholder="Jl. Sudirman No. 123..."></textarea>
+                            <textarea name="shipping_address" required rows="3" class="w-full px-4 py-2.5 rounded-xl border border-orange-200 bg-orange-50/30 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition" placeholder="Jl. Sudirman No. 123...">{{ old('shipping_address', auth()->user()->alamat) }}</textarea>
                             @error('shipping_address') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                         </div>
                     </div>

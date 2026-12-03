@@ -31,14 +31,15 @@
 
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" required
+                <input type="email" name="email" value="{{ old('email') }}" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Gunakan email dengan domain seperti nama@example.com"
                     class="w-full border border-orange-200 rounded-xl p-3 bg-orange-50/30 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 focus:bg-white focus:outline-none transition">
             </div>
 
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Nomor HP</label>
-                <input type="text" name="phone_number" value="{{ old('phone_number') }}"
+                <input type="tel" name="phone_number" value="{{ old('phone_number') }}" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="081234567890" required
                     class="w-full border border-orange-200 rounded-xl p-3 bg-orange-50/30 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 focus:bg-white focus:outline-none transition">
+                @error('phone_number') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
 
             <div>
