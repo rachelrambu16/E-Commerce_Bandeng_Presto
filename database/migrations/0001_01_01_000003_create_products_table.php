@@ -11,14 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('produk', function (Blueprint $table) {
-            $table->id('id_produk');
-            $table->string('nama_produk', 100);
-            $table->string('gambar_produk', 255)->nullable();
-            $table->decimal('harga', 12, 2);
-            $table->text('deskripsi')->nullable();
-            $table->string('ukuran_produk', 50);
-            $table->integer('stok_produk')->default(0);
+        Schema::create('products', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama_produk');
+            $table->text('deskripsi');
+            $table->string('harga');
+            $table->string('stok');
+            $table->string('gambar');
             $table->timestamps();
         });
     }
@@ -28,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('produk');
+        Schema::dropIfExists('products');
     }
 };

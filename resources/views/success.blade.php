@@ -23,7 +23,21 @@
     <script>
         document.getElementById('pay-button').addEventListener('click', function () {
             window.snap.pay(@json($transaction->payment_token), {
-                onSuccess: function () { checkPaymentStatus(); },
+                onSuccess: async function () {
+                    try {
+                        const response = await fetch(@json(route('checkout.refresh_status', $transaction)), {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}'
+                            }
+                        });
+                        if (!response.ok) throw new Error('Status pembayaran belum dapat diverifikasi.');
+                    } catch (error) {
+                        console.error(error);
+                    }
+                    checkPaymentStatus();
+                },
                 onPending: function () { checkPaymentStatus(); },
                 onError: function (result) {
                     alert('Pembayaran gagal dibuat. Silakan coba lagi.');
@@ -42,7 +56,7 @@
                     const data = await response.json();
                     if (data.payment_status === 'paid') {
                         title.textContent = 'Pembayaran Berhasil!';
-                        message.textContent = 'Pembayaran Anda telah diterima.';
+                        message.textContent = 'Pembayaran diterima dan pesanan sedang diproses.';
                         payButton.classList.add('hidden');
                         return;
                     }

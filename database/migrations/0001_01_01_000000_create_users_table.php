@@ -11,16 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('user', function (Blueprint $table) {
-            $table->id('id_user');
-            $table->string('username', 50)->unique();
-            $table->string('password', 255);
-            $table->string('nama', 100);
-            $table->string('email', 100)->unique();
-            $table->string('no_hp', 15);
-            $table->text('alamat');
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password');
             $table->enum('role', ['admin', 'karyawan', 'pelanggan'])->default('pelanggan');
-            $table->enum('status_akun', ['aktif', 'nonaktif'])->default('aktif');
+            $table->string('phone_number')->nullable();
+            $table->text('alamat')->nullable();
+            $table->string('status_akun')->default('aktif');
             $table->rememberToken();
             $table->timestamps();
         });
@@ -46,7 +46,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('user');
+        Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
     }

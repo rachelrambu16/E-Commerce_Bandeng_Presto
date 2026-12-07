@@ -53,7 +53,7 @@
                         </div>
                         <div class="flex items-center gap-4 mt-4 sm:mt-0">
                             <span data-item-subtotal class="text-lg font-bold text-gray-900">Rp {{ number_format($cart->product->harga * $cart->quantity, 0, ',', '.') }}</span>
-                            <form action="{{ route('keranjang.destroy', $cart->id) }}" method="POST">
+                            <form action="{{ route('keranjang.destroy', $cart->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus produk ini dari keranjang?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors" title="Hapus">

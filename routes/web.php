@@ -80,6 +80,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/transaksi/{transaction}/status', [CheckoutController::class, 'status'])
         ->name('checkout.status');
 
+    Route::post('/transaksi/{transaction}/refresh-status', [CheckoutController::class, 'refreshStatus'])
+        ->name('checkout.refresh_status');
+
     // Riwayat pesanan
     Route::get('/riwayat', [PageController::class, 'riwayat'])
         ->name('riwayat');

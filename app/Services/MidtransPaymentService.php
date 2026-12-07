@@ -6,6 +6,7 @@ use App\Models\Transaction;
 use Midtrans\Config;
 use Midtrans\Notification;
 use Midtrans\Snap;
+use Midtrans\Transaction as MidtransTransaction;
 
 class MidtransPaymentService
 {
@@ -80,8 +81,21 @@ class MidtransPaymentService
     {
         $notification = new Notification();
         $transaction = Transaction::where('payment_order_id', $notification->order_id)->firstOrFail();
-        $transactionStatus = $notification->transaction_status;
-        $fraudStatus = $notification->fraud_status;
+
+        return $this->applyPaymentStatus($transaction, $notification);
+    }
+
+    public function syncStatus(Transaction $transaction): Transaction
+    {
+        $status = (object) MidtransTransaction::status($transaction->payment_order_id);
+
+        return $this->applyPaymentStatus($transaction, $status);
+    }
+
+    private function applyPaymentStatus(Transaction $transaction, object $status): Transaction
+    {
+        $transactionStatus = $status->transaction_status;
+        $fraudStatus = $status->fraud_status ?? null;
 
         $paymentStatus = match ($transactionStatus) {
             'capture' => $fraudStatus === 'accept' ? 'paid' : 'pending',
@@ -93,9 +107,9 @@ class MidtransPaymentService
 
         $transaction->update([
             'payment_status' => $paymentStatus,
-            'payment_type' => $notification->payment_type,
-            'payment_expires_at' => $notification->expiry_time
-                ? \Carbon\Carbon::parse($notification->expiry_time)
+            'payment_type' => $status->payment_type ?? $transaction->payment_type,
+            'payment_expires_at' => ! empty($status->expiry_time)
+                ? \Carbon\Carbon::parse($status->expiry_time)
                 : $transaction->payment_expires_at,
             'status' => $paymentStatus === 'paid' ? 'diproses' : $transaction->status,
         ]);

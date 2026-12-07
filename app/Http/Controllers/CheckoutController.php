@@ -114,6 +114,29 @@ class CheckoutController extends Controller
 
         return response()->json([
             'payment_status' => $transaction->payment_status,
+            'status' => $transaction->status,
+        ]);
+    }
+
+    public function refreshStatus(Transaction $transaction, MidtransPaymentService $paymentService)
+    {
+        abort_unless($transaction->user_id === auth()->id(), 403);
+
+        if ($transaction->payment_status !== 'paid') {
+            try {
+                $transaction = $paymentService->syncStatus($transaction);
+            } catch (\Throwable $exception) {
+                report($exception);
+
+                return response()->json([
+                    'message' => 'Status pembayaran belum dapat diverifikasi.',
+                ], 502);
+            }
+        }
+
+        return response()->json([
+            'payment_status' => $transaction->payment_status,
+            'status' => $transaction->status,
         ]);
     }
 
