@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Cart;
+use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
+use App\Services\MidtransPaymentService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use App\Services\MidtransPaymentService;
+use Illuminate\Validation\ValidationException;
 
 class CheckoutController extends Controller
 {
@@ -19,6 +21,7 @@ class CheckoutController extends Controller
         if ($carts->isEmpty()) {
             return redirect()->route('katalog');
         }
+
         return view('checkout', compact('carts'));
     }
 
@@ -35,7 +38,7 @@ class CheckoutController extends Controller
             return redirect()->route('katalog');
         }
 
-        $subtotal = $carts->sum(function($cart) {
+        $subtotal = $carts->sum(function ($cart) {
             return $cart->product->harga * $cart->quantity;
         });
         $shipping = 15000;
@@ -47,28 +50,34 @@ class CheckoutController extends Controller
                 'total_amount' => $total,
                 'shipping_address' => $request->shipping_address,
                 'phone' => $request->phone,
-                'payment_order_id' => 'BE-' . Str::upper(Str::random(20)),
+                'payment_order_id' => 'BE-'.Str::upper(Str::random(20)),
                 'payment_status' => 'pending',
                 'status' => 'pending',
             ]);
 
             foreach ($carts as $cart) {
                 $product = $cart->product;
-                if ($product->stok < $cart->quantity) {
-                     throw new \Exception(
-                        "Stok {$product->nama_produk} tidak mencukupi"
-                        );
-                    }
-                        TransactionDetail::create([
-                            'transaction_id' => $transaction->id,
-                            'product_id' => $cart->product_id,
-                            'quantity' => $cart->quantity,
-                            'price' => $product->harga
-                            ]);
-                            $product->decrement('stok', $cart->quantity);
-                        }
+                $updated = Product::query()
+                    ->whereKey($cart->product_id)
+                    ->whereRaw('CAST(stok AS INTEGER) >= ?', [$cart->quantity])
+                    ->decrement('stok', $cart->quantity);
+
+                if ($updated !== 1) {
+                    throw ValidationException::withMessages([
+                        'stock' => "Stok {$product->nama_produk} tidak mencukupi.",
+                    ]);
+                }
+
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'product_id' => $cart->product_id,
+                    'quantity' => $cart->quantity,
+                    'price' => $product->harga,
+                ]);
+            }
 
             Cart::where('user_id', auth()->id())->delete();
+
             return $transaction->load(['details.product', 'user']);
         });
 

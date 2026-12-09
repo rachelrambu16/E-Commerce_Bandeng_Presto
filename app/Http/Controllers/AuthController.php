@@ -28,6 +28,7 @@ class AuthController extends Controller
 
     public function sendResetLink(Request $request)
     {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         $request->validate([
             'email' => ['required', 'email:rfc', 'regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/'],
         ], [
@@ -55,7 +56,7 @@ class AuthController extends Controller
 
     public function formResetPassword(string $token)
     {
-        $email = request('email');
+        $email = Str::lower(trim((string) request('email')));
         $user = $email ? User::where('email', $email)->first() : null;
 
         if ($user && $user->role !== 'pelanggan') {
@@ -70,6 +71,7 @@ class AuthController extends Controller
 
     public function resetPassword(Request $request)
     {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         $credentials = $request->validate([
             'token' => 'required',
             'email' => ['required', 'email:rfc', 'regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/'],
@@ -100,6 +102,7 @@ class AuthController extends Controller
 
     public function ProcessRegister(Request $request)
     {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         // Validasi input dari pengguna
         $validatedData = $request->validate([
             "name" => "required|string|max:255",
@@ -134,6 +137,7 @@ class AuthController extends Controller
      */
     public function ProcessLogin(Request $request)
     {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         // Validasi format email dan password
         $credentials = $request->validate([
             "email" => ["required", "email:rfc", "regex:/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/"],
@@ -204,6 +208,8 @@ class AuthController extends Controller
     public function updateProfilPelanggan(Request $request)
     {
         $pelanggan = Auth::user();
+
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
 
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',

@@ -36,6 +36,12 @@
                     </form>
 
                     <a href="/katalog" class="rounded-full px-4 py-2 text-gray-600 transition hover:bg-orange-50 hover:text-orange-600">Katalog</a>
+                    @if (in_array(auth()->user()->role, ['admin', 'karyawan']))
+                        <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-2 text-orange-700 transition hover:bg-orange-500 hover:text-white" aria-label="Kembali ke Dashboard">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M20 12H9"/></svg>
+                            Dashboard
+                        </a>
+                    @endif
                     <a href="/keranjang" class="rounded-full px-4 py-2 text-gray-600 transition hover:bg-orange-50 hover:text-orange-600">Keranjang</a>
                     <a href="/riwayat" class="rounded-full px-4 py-2 text-gray-600 transition hover:bg-orange-50 hover:text-orange-600">Riwayat</a>
 
@@ -110,6 +116,12 @@
                 </form>
 
                 <a href="/katalog" class="block py-2 text-gray-600 hover:text-orange-600 transition">Katalog</a>
+                @if (in_array(auth()->user()->role, ['admin', 'karyawan']))
+                    <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 rounded-lg bg-orange-50 px-3 py-2.5 text-orange-700 transition hover:bg-orange-500 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M20 12H9"/></svg>
+                        Kembali ke Dashboard
+                    </a>
+                @endif
                 <a href="/keranjang" class="block py-2 text-gray-600 hover:text-orange-600 transition">Keranjang</a>
                 <a href="/riwayat" class="block py-2 text-gray-600 hover:text-orange-600 transition">Riwayat</a>
 

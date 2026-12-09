@@ -17,7 +17,10 @@ return new class extends Migration
 
         Schema::create('transaction_details', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('transaction_id')->constrained()->cascadeOnDelete();
+            // The transactions table has the same migration timestamp and may
+            // be created after this table on MySQL. Add this foreign key in a
+            // later migration once both tables exist.
+            $table->foreignId('transaction_id');
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->integer('quantity');
             $table->decimal('price', 12, 2);
