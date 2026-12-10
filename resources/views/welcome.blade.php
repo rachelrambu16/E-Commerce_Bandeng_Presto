@@ -72,12 +72,6 @@
     </div>
 
     
-    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-white/50">
-        <span class="text-xs font-medium tracking-widest uppercase">Scroll</span>
-        <div class="h-10 w-6 rounded-full border-2 border-white/30 flex justify-center pt-2">
-            <div class="h-2 w-1 rounded-full bg-white/60 animate-bounce"></div>
-        </div>
-    </div>
 </section>
 
 
@@ -123,11 +117,11 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-0 rounded-2xl bg-white shadow-xl shadow-orange-900/5 border border-orange-100 overflow-hidden reveal-on-scroll">
             <div class="p-6 sm:p-8 text-center border-r border-b md:border-b-0 border-orange-100">
-                <p class="text-3xl sm:text-4xl font-extrabold text-orange-600">14+</p>
+                <p class="text-3xl sm:text-4xl font-extrabold text-orange-600">5</p>
                 <p class="mt-1 text-sm text-gray-500 font-medium">Tahun Pengalaman</p>
             </div>
             <div class="p-6 sm:p-8 text-center border-b md:border-b-0 md:border-r border-orange-100">
-                <p class="text-3xl sm:text-4xl font-extrabold text-orange-600">5rb+</p>
+                <p class="text-3xl sm:text-4xl font-extrabold text-orange-600">500</p>
                 <p class="mt-1 text-sm text-gray-500 font-medium">Pesanan Terkirim</p>
             </div>
             <div class="p-6 sm:p-8 text-center border-r border-orange-100">
@@ -135,7 +129,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <p class="mt-1 text-sm text-gray-500 font-medium">Ikan Segar</p>
             </div>
             <div class="p-6 sm:p-8 text-center">
-                <p class="text-3xl sm:text-4xl font-extrabold text-orange-600">⭐ 4.9</p>
+                <p class="text-3xl sm:text-4xl font-extrabold text-orange-600">4.8</p>
                 <p class="mt-1 text-sm text-gray-500 font-medium">Rating Pelanggan</p>
             </div>
         </div>
@@ -269,10 +263,11 @@ document.addEventListener('DOMContentLoaded', function () {
 <section class="relative overflow-hidden">
     <div class="mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-8">
         <div class="relative rounded-[2rem] bg-gradient-to-br from-orange-500 via-orange-600 to-amber-600 px-8 py-16 sm:px-16 sm:py-20 overflow-hidden reveal-on-scroll">
-            
-            <div class="absolute -top-10 -right-10 w-48 h-48 rounded-full bg-white/10 pointer-events-none"></div>
+            <img src="{{ asset('images/hero_bandeng.png') }}" alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover object-center opacity-30">
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/80 to-slate-900/60"></div>
+            <div class="absolute inset-0 bg-gradient-to-br from-teal-950/25 via-transparent to-orange-950/30"></div>
+            <div class="absolute -top-10 -right-10 w-48 h-48 rounded-full bg-white/5 pointer-events-none"></div>
             <div class="absolute -bottom-12 -left-12 w-64 h-64 rounded-full bg-white/5 pointer-events-none"></div>
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-orange-400/20 blur-[100px] pointer-events-none"></div>
 
             <div class="relative z-10 text-center max-w-2xl mx-auto">
                 <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
@@ -304,7 +299,7 @@ document.addEventListener('DOMContentLoaded', function () {
     <div class="mx-auto max-w-7xl px-5 py-12 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row justify-between items-center gap-6">
             <div class="flex items-center gap-3">
-                <span class="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-sm font-black text-white shadow-md shadow-orange-500/30">S</span>
+                <img src="{{ asset('images/logo-bandeng-samudera.svg') }}" alt="" class="size-11 shrink-0">
                 <div>
                     <p class="font-bold text-gray-900">Bandeng Presto Samudera</p>
                     <p class="text-sm text-gray-400">Gunung Kidul, DI Yogyakarta</p>

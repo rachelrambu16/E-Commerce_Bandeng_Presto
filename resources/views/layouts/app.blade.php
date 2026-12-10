@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bandeng Presto Samudera</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -15,8 +16,11 @@
     <nav class="sticky top-0 z-50 border-b border-orange-100 bg-white/90 backdrop-blur-md shadow-sm" x-data="{ open: false }">
         <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-6 lg:px-8">
             <a href="/" class="flex items-center gap-3 text-lg font-extrabold tracking-tight text-gray-900">
-                <span class="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-sm font-black text-white shadow-md shadow-orange-500/30">S</span>
-                <span>SAMUDERA</span>
+                <img src="{{ asset('images/logo-bandeng-samudera.svg') }}" alt="" class="size-11 shrink-0 drop-shadow-sm">
+                <span class="flex flex-col leading-tight">
+                    <span class="text-sm font-extrabold tracking-[0.12em]">BANDENG SAMUDERA</span>
+                    <span class="mt-1 text-[10px] font-semibold tracking-[0.18em] text-gray-500">BANDENG PRESTO</span>
+                </span>
             </a>
 
             

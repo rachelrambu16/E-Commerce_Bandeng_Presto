@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - Bandeng Presto Samudera</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -31,8 +32,11 @@
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed md:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-orange-100 flex-shrink-0 min-h-screen flex flex-col transition-transform duration-300 ease-in-out md:translate-x-0 shadow-lg md:shadow-none">
         <div class="h-16 flex items-center justify-between px-6 border-b border-orange-100">
             <a href="/" class="flex items-center gap-2 font-bold text-lg tracking-tight text-gray-900">
-                <span class="grid size-10 place-items-center rounded-xl bg-orange-500 text-sm font-black text-white shadow-md">S</span>
-                SAMUDERA
+                <img src="{{ asset('images/logo-bandeng-samudera.svg') }}" alt="" class="size-10 shrink-0">
+                <span class="flex flex-col leading-tight">
+                    <span class="text-sm font-extrabold tracking-[0.1em]">BANDENG</span>
+                    <span class="text-xs font-bold tracking-[0.16em] text-gray-500">SAMUDERA</span>
+                </span>
             </a>
             <button @click="sidebarOpen = false" class="md:hidden text-gray-400 hover:text-gray-600">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -104,7 +108,8 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
                 </button>
                 <a href="/" class="flex items-center gap-2 font-bold text-lg tracking-tight">
-                    <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-sm text-white shadow-md shadow-orange-500/30">S</span>
+                    <img src="{{ asset('images/logo-bandeng-samudera.svg') }}" alt="Bandeng Samudera" class="size-9">
+                    <span class="text-sm font-extrabold tracking-wider">SAMUDERA</span>
                 </a>
             </div>
             <form action="{{ route('logout') }}" method="POST">

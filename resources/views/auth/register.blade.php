@@ -4,7 +4,7 @@
 <div class="min-h-[80vh] flex items-center justify-center bg-orange-50/30 py-12">
     <div class="max-w-md w-full mx-auto bg-white p-8 border border-orange-100 rounded-2xl shadow-lg shadow-orange-500/5">
         <div class="text-center mb-8">
-            <div class="w-14 h-14 mx-auto bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center text-white font-black text-xl shadow-lg shadow-orange-500/30 mb-4">S</div>
+            <img src="{{ asset('images/logo-bandeng-samudera.svg') }}" alt="Bandeng Samudera" class="w-14 h-14 mx-auto mb-4">
             <h2 class="text-2xl font-bold text-gray-900">Daftar Akun Baru</h2>
             <p class="text-gray-500 text-sm mt-1">Buat akun untuk mulai berbelanja</p>
         </div>
